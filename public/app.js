@@ -16,6 +16,14 @@ const closeChatBtn = document.getElementById('close-chat');
 const messagesContainer = document.getElementById('messages-container');
 const messageInput = document.getElementById('message-input');
 const sendMessageBtn = document.getElementById('send-message');
+const toggleProfileBtn = document.getElementById('toggle-profile');
+const profileSection = document.getElementById('profile-section');
+const phoneInput = document.getElementById('phone-input');
+const lookupProfileBtn = document.getElementById('lookup-profile');
+const profileResult = document.getElementById('profile-result');
+const profileName = document.getElementById('profile-name');
+const profileNumber = document.getElementById('profile-number');
+const profilePicture = document.getElementById('profile-picture');
 
 let currentChatId = null;
 let chats = [];
@@ -183,6 +191,50 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+async function lookupProfile() {
+  const phoneNumber = phoneInput.value.trim();
+  
+  if (!phoneNumber) {
+    alert('Please enter a phone number');
+    return;
+  }
+  
+  try {
+    lookupProfileBtn.disabled = true;
+    lookupProfileBtn.textContent = 'Looking up...';
+    profileResult.classList.add('hidden');
+    
+    const response = await fetch(`/api/profile/${phoneNumber}`);
+    const data = await response.json();
+    
+    if (data.success) {
+      profileName.textContent = data.name || 'Unknown';
+      profileNumber.textContent = '+' + data.number;
+      
+      if (data.pictureUrl) {
+        profilePicture.innerHTML = `<img src="${data.pictureUrl}" alt="Profile Picture" />`;
+      } else {
+        profilePicture.innerHTML = `
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        `;
+      }
+      
+      profileResult.classList.remove('hidden');
+    } else {
+      alert('Failed to lookup profile: ' + data.error);
+    }
+  } catch (error) {
+    console.error('Error looking up profile:', error);
+    alert('Failed to lookup profile');
+  } finally {
+    lookupProfileBtn.disabled = false;
+    lookupProfileBtn.textContent = 'Lookup Profile';
+  }
+}
+
 async function sendMessage() {
   const message = messageInput.value.trim();
   
@@ -227,6 +279,20 @@ async function sendMessage() {
 
 // Event Listeners
 refreshChatsBtn.addEventListener('click', loadChats);
+
+toggleProfileBtn.addEventListener('click', () => {
+  profileSection.classList.toggle('hidden');
+  qrSection.classList.add('hidden');
+  chatInterface.classList.add('hidden');
+});
+
+lookupProfileBtn.addEventListener('click', lookupProfile);
+
+phoneInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') {
+    lookupProfile();
+  }
+});
 
 closeChatBtn.addEventListener('click', () => {
   currentChatId = null;

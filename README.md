@@ -8,6 +8,7 @@ A personal WhatsApp Web clone built with Node.js, Express, and WhatsApp Web.js. 
 - **Real-time Messaging**: Send and receive messages in real-time using Socket.IO
 - **Chat List**: View all your chats with unread message counts
 - **Message History**: Load and view message history for each chat
+- **Profile Lookup**: Look up WhatsApp profiles by phone number
 - **Responsive Design**: Works on desktop and mobile devices
 - **WhatsApp-like UI**: Clean interface similar to WhatsApp Web
 
@@ -53,6 +54,7 @@ http://localhost:3000
    - View your chat list
    - Select a chat to view messages
    - Send messages to any contact
+   - Use Profile Lookup to find WhatsApp profiles by phone number
 
 ## API Endpoints
 
@@ -61,6 +63,7 @@ http://localhost:3000
 - `GET /api/chats` - Get list of all chats
 - `GET /api/chats/:chatId/messages` - Get messages for a specific chat
 - `POST /api/send` - Send a message to a chat
+- `GET /api/profile/:number` - Get profile information for a phone number
 
 ## Project Structure
 

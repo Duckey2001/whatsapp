@@ -12,12 +12,40 @@
         <header class="header">
             <div class="header-content">
                 <h1>WhatsApp Web Clone</h1>
-                <div class="status-indicator" id="status">
-                    <span class="status-dot"></span>
-                    <span class="status-text">Connecting...</span>
+                <div class="header-actions">
+                    <button id="toggle-profile" class="btn-profile">Profile Lookup</button>
+                    <div class="status-indicator" id="status">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Connecting...</span>
+                    </div>
                 </div>
             </div>
         </header>
+
+        <!-- Profile Lookup Section -->
+        <div id="profile-section" class="profile-section hidden">
+            <div class="profile-container">
+                <h2>Profile Lookup</h2>
+                <div class="profile-input">
+                    <input type="text" id="phone-input" placeholder="Enter phone number (e.g., 1234567890)" />
+                    <button id="lookup-profile" class="btn-lookup">Lookup Profile</button>
+                </div>
+                <div id="profile-result" class="profile-result hidden">
+                    <div class="profile-card">
+                        <div class="profile-picture" id="profile-picture">
+                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </div>
+                        <div class="profile-info">
+                            <h3 id="profile-name">Unknown</h3>
+                            <p id="profile-number">+1234567890</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- QR Code Section -->
         <div id="qr-section" class="qr-section">

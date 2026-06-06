@@ -148,6 +148,25 @@ app.post('/api/send', async (req, res) => {
   }
 });
 
+app.get('/api/profile/:number', async (req, res) => {
+  if (!isConnected) {
+    return res.status(400).json({ error: 'Not connected to WhatsApp' });
+  }
+  try {
+    const number = req.params.number;
+    const chatId = number + '@c.us';
+    const profile = await client.getNumberProfile(chatId);
+    res.json({ 
+      success: true,
+      number: number,
+      name: profile.name,
+      pictureUrl: profile.profilePictureUrl
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Socket.IO connection
 io.on('connection', (socket) => {
   console.log('Client connected');
