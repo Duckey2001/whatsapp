@@ -13,6 +13,8 @@
             <div class="header-content">
                 <h1>WhatsApp Web Clone</h1>
                 <div class="header-actions">
+                    <button id="toggle-dark-mode" class="btn-dark-mode">🌙</button>
+                    <button id="toggle-contacts" class="btn-contacts">Contacts</button>
                     <button id="toggle-profile" class="btn-profile">Profile Lookup</button>
                     <div class="status-indicator" id="status">
                         <span class="status-dot"></span>
@@ -21,6 +23,16 @@
                 </div>
             </div>
         </header>
+
+        <!-- Contacts Section -->
+        <div id="contacts-section" class="contacts-section hidden">
+            <div class="contacts-container">
+                <h2>Saved Contacts</h2>
+                <div class="contacts-list" id="contacts-list">
+                    <div class="loading">Loading contacts...</div>
+                </div>
+            </div>
+        </div>
 
         <!-- Profile Lookup Section -->
         <div id="profile-section" class="profile-section hidden">
@@ -74,13 +86,33 @@
                         <h3>Chats</h3>
                         <button id="refresh-chats" class="btn-refresh">Refresh</button>
                     </div>
+                    <div class="chat-list-search">
+                        <input type="text" id="search-chats" placeholder="Search chats..." />
+                    </div>
                     <div id="chat-list-container" class="chat-list-container">
                         <div class="loading">Loading chats...</div>
+                    </div>
+                    <div id="chat-actions-menu" class="chat-actions-menu hidden">
+                        <button id="save-contact" class="action-btn">👤 Save Contact</button>
+                        <button id="archive-chat" class="action-btn">📦 Archive</button>
+                        <button id="delete-chat" class="action-btn delete">🗑️ Delete</button>
+                        <button id="pin-chat" class="action-btn">📌 Pin</button>
+                        <button id="close-actions" class="action-btn close">✕</button>
                     </div>
                 </div>
 
                 <!-- Chat Messages Area -->
                 <div class="chat-messages">
+                    <div id="reaction-picker" class="reaction-picker hidden">
+                        <button class="emoji-btn" data-emoji="👍">👍</button>
+                        <button class="emoji-btn" data-emoji="❤️">❤️</button>
+                        <button class="emoji-btn" data-emoji="😂">😂</button>
+                        <button class="emoji-btn" data-emoji="😮">😮</button>
+                        <button class="emoji-btn" data-emoji="😢">😢</button>
+                        <button class="emoji-btn" data-emoji="🙏">🙏</button>
+                        <button class="emoji-btn" data-emoji="🎉">🎉</button>
+                        <button class="emoji-btn" data-emoji="🔥">🔥</button>
+                    </div>
                     <div id="no-chat-selected" class="no-chat-selected">
                         <div class="placeholder">
                             <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
@@ -92,12 +124,21 @@
                     <div id="chat-view" class="chat-view hidden">
                         <div class="chat-header">
                             <h3 id="chat-title">Chat</h3>
-                            <button id="close-chat" class="btn-close">×</button>
+                            <div id="typing-indicator" class="typing-indicator hidden">
+                                <span>typing...</span>
+                            </div>
+                            <div class="chat-header-actions">
+                                <input type="text" id="search-messages" placeholder="Search messages..." class="search-messages" />
+                                <button id="export-chat" class="btn-export">📥 Export</button>
+                                <button id="close-chat" class="btn-close">×</button>
+                            </div>
                         </div>
                         <div id="messages-container" class="messages-container">
                             <div class="loading">Loading messages...</div>
                         </div>
                         <div class="message-input">
+                            <input type="file" id="file-input" class="file-input" accept="image/*,video/*,application/pdf,.doc,.docx" />
+                            <button id="attach-file" class="btn-attach">📎</button>
                             <input type="text" id="message-input" placeholder="Type a message..." />
                             <button id="send-message" class="btn-send">Send</button>
                         </div>

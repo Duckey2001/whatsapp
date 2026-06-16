@@ -4,6 +4,9 @@ const qrcode = require('qrcode');
 const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
 
 const app = express();
 const server = http.createServer(app);
@@ -17,6 +20,31 @@ const io = new Server(server, {
 app.use(cors());
 app.use(express.json());
 app.use(express.static('public'));
+app.use('/uploads', express.static('uploads'));
+
+// Create uploads directory if it doesn't exist
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir);
+}
+
+// Configure multer for file uploads
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, uploadsDir);
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const upload = multer({
+  storage: storage,
+  limits: {
+    fileSize: 10 * 1024 * 1024 // 10MB limit
+  }
+});
 
 const client = new Client({
   authStrategy: new LocalAuth({
@@ -69,7 +97,16 @@ client.on('message', (msg) => {
     to: msg.to,
     body: msg.body,
     timestamp: msg.timestamp,
-    fromMe: msg.fromMe
+    fromMe: msg.fromMe,
+    id: msg.id._serialized,
+    ack: msg.ack
+  });
+});
+
+client.on('message_ack', (msg, ack) => {
+  io.emit('message_ack', {
+    messageId: msg.id._serialized,
+    ack: ack
   });
 });
 
@@ -106,7 +143,8 @@ app.get('/api/chats', async (req, res) => {
       name: chat.name,
       isGroup: chat.isGroup,
       timestamp: chat.timestamp,
-      unreadCount: chat.unreadCount
+      unreadCount: chat.unreadCount,
+      isOnline: chat.isOnline || false
     }));
     res.json({ chats: chatData });
   } catch (error) {
@@ -127,7 +165,8 @@ app.get('/api/chats/:chatId/messages', async (req, res) => {
       to: msg.to,
       body: msg.body,
       timestamp: msg.timestamp,
-      fromMe: msg.fromMe
+      fromMe: msg.fromMe,
+      ack: msg.ack
     }));
     res.json({ messages: messageData });
   } catch (error) {
@@ -156,12 +195,102 @@ app.get('/api/profile/:number', async (req, res) => {
     const number = req.params.number;
     const chatId = number + '@c.us';
     const profile = await client.getNumberProfile(chatId);
-    res.json({ 
+    res.json({
       success: true,
       number: number,
       name: profile.name,
       pictureUrl: profile.profilePictureUrl
     });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/upload', upload.single('file'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: 'No file uploaded' });
+  }
+  res.json({
+    success: true,
+    filename: req.file.filename,
+    originalname: req.file.originalname,
+    mimetype: req.file.mimetype,
+    size: req.file.size
+  });
+});
+
+app.post('/api/send-media', async (req, res) => {
+  if (!isConnected) {
+    return res.status(400).json({ error: 'Not connected to WhatsApp' });
+  }
+  try {
+    const { chatId, filename, caption } = req.body;
+    const filePath = path.join(uploadsDir, filename);
+    
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: 'File not found' });
+    }
+    
+    const media = require('whatsapp-web.js').MessageMedia.fromFilePath(filePath);
+    const msg = await client.sendMessage(chatId, media, { caption: caption || '' });
+    
+    res.json({ success: true, messageId: msg.id._serialized });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/chat/archive', async (req, res) => {
+  if (!isConnected) {
+    return res.status(400).json({ error: 'Not connected to WhatsApp' });
+  }
+  try {
+    const { chatId } = req.body;
+    const chat = await client.getChatById(chatId);
+    await chat.archive();
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/chat/delete', async (req, res) => {
+  if (!isConnected) {
+    return res.status(400).json({ error: 'Not connected to WhatsApp' });
+  }
+  try {
+    const { chatId } = req.body;
+    const chat = await client.getChatById(chatId);
+    await chat.delete();
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/chat/pin', async (req, res) => {
+  if (!isConnected) {
+    return res.status(400).json({ error: 'Not connected to WhatsApp' });
+  }
+  try {
+    const { chatId, pin } = req.body;
+    const chat = await client.getChatById(chatId);
+    await chat.pin(pin);
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/message/react', async (req, res) => {
+  if (!isConnected) {
+    return res.status(400).json({ error: 'Not connected to WhatsApp' });
+  }
+  try {
+    const { messageId, reaction } = req.body;
+    const msg = await client.getMessageById(messageId);
+    await msg.react(reaction);
+    res.json({ success: true });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -178,6 +307,11 @@ io.on('connection', (socket) => {
   if (isConnected) {
     socket.emit('ready', 'Connected to WhatsApp');
   }
+  
+  socket.on('typing', (data) => {
+    // Broadcast typing indicator to other clients
+    socket.broadcast.emit('typing', data);
+  });
   
   socket.on('disconnect', () => {
     console.log('Client disconnected');

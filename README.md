@@ -5,6 +5,7 @@ A personal WhatsApp Web clone built with Node.js, Express, and WhatsApp Web.js. 
 ## Features
 
 - **QR Code Authentication**: Scan QR code to connect your WhatsApp account
+- **Automatic Chat Loading**: Chats load automatically after QR code scan - no further interaction needed
 - **Real-time Messaging**: Send and receive messages in real-time using Socket.IO
 - **Chat List**: View all your chats with unread message counts
 - **Message History**: Load and view message history for each chat

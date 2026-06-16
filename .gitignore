@@ -6,6 +6,9 @@ yarn.lock
 # WhatsApp Web.js authentication
 .wwebjs_auth/
 
+# Uploads directory
+uploads/
+
 # Environment variables
 .env
 .env.local
